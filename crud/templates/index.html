@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Management</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f9f6fb;
+            padding: 40px;
+            color: #444;
+        }
+
+        h2 {
+            text-align: center;
+            color: #6d5b8c;
+            margin-bottom: 25px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+            margin-bottom: 40px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: 1px solid #e2dff0;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #b39ddb;
+            box-shadow: 0 0 5px rgba(179,157,219,0.4);
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            background: #b39ddb;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #9575cd;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+        }
+
+        th {
+            background: #ede7f6;
+            color: #5e548e;
+            padding: 12px;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 10px;
+            text-align: center;
+            border-top: 1px solid #f0edf7;
+        }
+
+        tr:hover {
+            background: #faf8fd;
+        }
+
+        img {
+            border-radius: 50%;
+            border: 2px solid #e2dff0;
+        }
+
+        .actions a {
+            padding: 6px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            margin: 0 3px;
+        }
+
+        .edit-btn {
+            background: #90caf9;
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background: #64b5f6;
+        }
+
+        .delete-btn {
+            background: #ef9a9a;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #e57373;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="card">
+        <h2>
+            {% if edit_user %}
+                Update User
+            {% else %}
+                Add New User
+            {% endif %}
+        </h2>
+
+        <form method="POST"
+              action="{% if edit_user %}/update{% else %}/signup{% endif %}"
+              enctype="multipart/form-data">
+
+            {% if edit_user %}
+                <input type="hidden" name="id" value="{{ edit_user.id }}">
+            {% endif %}
+
+            <input type="text" name="name"
+                   placeholder="Full Name"
+                   value="{{ edit_user.name if edit_user else '' }}"
+                   required>
+
+            <input type="email" name="email"
+                   placeholder="Email Address"
+                   value="{{ edit_user.email if edit_user else '' }}"
+                   required>
+
+            {% if not edit_user %}
+                <input type="password" name="password"
+                       placeholder="Password"
+                       required>
+            {% endif %}
+
+            <input type="file" name="image">
+
+            <button type="submit">
+                {% if edit_user %}
+                    Update User
+                {% else %}
+                    Create User
+                {% endif %}
+            </button>
+
+        </form>
+    </div>
+
+    <h2>User List</h2>
+
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Image</th>
+            <th>Actions</th>
+        </tr>
+
+       {% for user in users %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td>
+                {% if user.image %}
+                    <img src="{{ url_for('static', filename='uploads/' + user.image) }}" width="50">
+                {% else %}
+                    —
+                {% endif %}
+            </td>
+            <td class="actions">
+                <a href="/edit/{{ user.id }}" class="edit-btn">Edit</a>
+                <a href="/delete/{{ user.id }}" class="delete-btn"
+                onclick="return confirm('Are you sure?')">
+                Delete
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</div>
+
+</body>
+</html>
